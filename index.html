@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Simulador de Crédito | Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #F2F4F8;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .simulator-card {
+            max-width: 680px;
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .tabs-container {
+            padding: 20px 24px 0 24px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E8ECF0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5A6B7A;
+            font-family: inherit;
+            flex: 1;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-btn i {
+            font-style: normal;
+            font-weight: normal;
+        }
+
+        .tab-btn.active {
+            background: #FFF8E7;
+            color: #E6A017;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 24px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .tab-content.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #2C3E50;
+            letter-spacing: 0.3px;
+        }
+
+        .limit-hint {
+            color: #8A9BB0;
+            font-weight: normal;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #F8FAFD;
+            border-radius: 12px;
+            border: 1px solid #DCE3EC;
+            transition: all 0.2s;
+            padding: 4px 12px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #E6A017;
+            box-shadow: 0 0 0 3px rgba(230, 160, 23, 0.1);
+            background: #FFFFFF;
+        }
+
+        .currency-sign {
+            font-weight: 600;
+            color: #E6A017;
+            font-size: 1rem;
+            margin-right: 4px;
+        }
+
+        .input-wrapper input, .input-wrapper select {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 12px 0;
+            outline: none;
+            color: #1A2C3E;
+            font-family: inherit;
+        }
+
+        .input-wrapper select {
+            cursor: pointer;
+        }
+
+        .input-wrapper input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .info-card {
+            background: #F8FAFD;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border: 1px solid #E8ECF0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 0.85rem;
+        }
+
+        .info-label {
+            color: #5A6B7A;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #2C3E50;
+        }
+
+        .result-box {
+            background: #F8FAFD;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0 16px 0;
+            border: 1px solid #E8ECF0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: #5A6B7A;
+        }
+
+        .result-amount {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #E6A017;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .interest-text {
+            font-size: 0.7rem;
+            color: #8A9BB0;
+            text-align: right;
+            border-top: 1px solid #E0E6ED;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .calendar-box {
+            background: #F8FAFD;
+            border-radius: 16px;
+            border: 1px solid #E8ECF0;
+            padding: 14px 18px;
+            margin-top: 16px;
+        }
+
+        .calendar-title {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #2C3E50;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #E0E6ED;
+        }
+
+        .date-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.8rem;
+        }
+
+        .date-label {
+            color: #5A6B7A;
+        }
+
+        .date-value {
+            font-weight: 600;
+            color: #2C3E50;
+            background: #FFFFFF;
+            padding: 2px 12px;
+            border-radius: 20px;
+            border: 1px solid #E0E6ED;
+        }
+
+        .btn-simulate {
+            width: 100%;
+            background: #E6A017;
+            border: none;
+            padding: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+            font-family: inherit;
+        }
+
+        .btn-simulate:hover {
+            background: #C98A0F;
+            transform: scale(0.98);
+        }
+
+        .footer-note {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #8A9BB0;
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid #E8ECF0;
+        }
+
+        .range-value {
+            font-size: 0.7rem;
+            color: #E6A017;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        @media (max-width: 550px) {
+            body { padding: 16px; }
+            .tab-content { padding: 18px; }
+            .result-amount { font-size: 1.3rem; }
+            .tab-btn { font-size: 0.7rem; padding: 10px 0; }
+            .tabs { gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="simulator-card">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab1"><i>💰</i> Credito Flexivel</button>
+            <button class="tab-btn" data-tab="tab2"><i>⚡</i> Credifacil</button>
+            <button class="tab-btn" data-tab="tab3"><i>🔄</i> Giro Semanal</button>
+        </div>
+    </div>
+
+    <!-- Aba 1 - Credito Flexivel (11,95% mensal, parcelado em ate 12x) - 0 a 5.000 -->
+    <div id="tab1" class="tab-content active-tab">
+        <div class="form-group">
+            <div class="form-label">
+                <span>Valor do emprestimo</span>
+                <span class="limit-hint">R$ 0 a R$ 5.000</span>
+            </div>
+            <div class="input-wrapper">
+                <span class="currency-sign">R$</span>
+                <input type="number" id="flexAmount" value="0" step="100" min="0" max="5000">
+            </div>
+            <div class="range-value" id="flexRangeHint">0% do limite de R$ 5.000</div>
+        </div>
+        
+        <div class="form-group">
+            <div class="form-label">
+                <span>Numero de parcelas</span>
+                <span class="limit-hint">1 a 12 vezes</span>
+            </div>
+            <div class="input-wrapper">
+                <span class="currency-sign">📅</span>
+                <select id="flexParcelas">
+                    <option value="1">1 vez</option>
+                    <option value="2">2 vezes</option>
+                    <option value="3">3 vezes</option>
+                    <option value="4">4 vezes</option>
+                    <option value="5">5 vezes</option>
+                    <option value="6">6 vezes</option>
+                    <option value="7">7 vezes</option>
+                    <option value="8">8 vezes</option>
+                    <option value="9">9 vezes</option>
+                    <option value="10">10 vezes</option>
+                    <option value="11">11 vezes</option>
+                    <option value="12">12 vezes</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-row"><span class="info-label">Taxa mensal</span><span class="info-value">11,95% ao mes</span></div>
+            <div class="info-row"><span class="info-label">Sistema de amortizacao</span><span class="info-value">Tabela Price (parcelas fixas)</span></div>
+        </div>
+        <div class="result-box">
+            <div class="result-row"><span class="result-label">Valor da parcela mensal</span><span class="result-amount" id="flexParcela">R$ 0,00</span></div>
+            <div class="total-row"><span>Total a pagar</span><strong id="flexTotal">R$ 0,00</strong></div>
+            <div class="interest-text" id="flexJuros">Juros totais: R$ 0,00</div>
+        </div>
+        <button class="btn-simulate" id="simularFlexBtn">Simular</button>
+        <div class="footer-note">Taxa fixa de 11,95% ao mes. Valor de R$ 0 a R$ 5.000. Parcelamento em ate 12 vezes. Sistema Price.</div>
+    </div>
+
+    <!-- Aba 2 - Credifacil (quinzenal 12%) - 0 a 2.000 -->
+    <div id="tab2" class="tab-content">
+        <div class="form-group">
+            <div class="form-label">
+                <span>Valor do emprestimo</span>
+                <span class="limit-hint">R$ 0 a R$ 2.000</span>
+            </div>
+            <div class="input-wrapper">
+                <span class="currency-sign">R$</span>
+                <input type="number" id="credAmount" value="0" step="50" min="0" max="2000">
+            </div>
+            <div class="range-value" id="credRangeHint">0% do limite de R$ 2.000</div>
+        </div>
+        <div class="info-card">
+            <div class="info-row"><span class="info-label">Taxa quinzenal</span><span class="info-value">12% a cada 15 dias</span></div>
+            <div class="info-row"><span class="info-label">Prazo</span><span class="info-value">Pagamento unico em 15 dias</span></div>
+        </div>
+        <div class="result-box">
+            <div class="result-row"><span class="result-label">Parcela unica (15 dias)</span><span class="result-amount" id="credParcela">R$ 0,00</span></div>
+            <div class="total-row"><span>Total a pagar</span><strong id="credTotal">R$ 0,00</strong></div>
+            <div class="interest-text" id="credJuros">Juros: R$ 0,00 (12% sobre R$ 0,00)</div>
+        </div>
+        <div class="calendar-box">
+            <div class="calendar-title">Previsao de vencimento</div>
+            <div class="date-line"><span class="date-label">Data da simulacao:</span><span class="date-value" id="credDataContrato">--/--/----</span></div>
+            <div class="date-line"><span class="date-label">Vencimento (+15 dias):</span><span class="date-value" id="credDataVenc">--/--/----</span></div>
+        </div>
+        <button class="btn-simulate" id="simularCredBtn">Simular</button>
+        <div class="footer-note">Taxa fixa de 12% por periodo de 15 dias. Valor de R$ 0 a R$ 2.000. Vencimento quinzenal.</div>
+    </div>
+
+    <!-- Aba 3 - Giro Semanal (0 a 1200, taxa 7,5%, segunda -> quarta) -->
+    <div id="tab3" class="tab-content">
+        <div class="form-group">
+            <div class="form-label">
+                <span>Valor do emprestimo</span>
+                <span class="limit-hint">R$ 0 a R$ 1.200</span>
+            </div>
+            <div class="input-wrapper">
+                <span class="currency-sign">R$</span>
+                <input type="number" id="giroAmount" value="0" step="50" min="0" max="1200">
+            </div>
+            <div class="range-value" id="giroRangeHint">0% do limite de R$ 1.200</div>
+        </div>
+        <div class="info-card">
+            <div class="info-row"><span class="info-label">Fechamento</span><span class="info-value">Toda Segunda-feira</span></div>
+            <div class="info-row"><span class="info-label">Pagamento</span><span class="info-value">Toda Quarta-feira (D+2)</span></div>
+            <div class="info-row"><span class="info-label">Taxa por ciclo</span><span class="info-value">7,5%</span></div>
+        </div>
+        <div class="result-box">
+            <div class="result-row"><span class="result-label">Valor a pagar (na quarta)</span><span class="result-amount" id="giroParcela">R$ 0,00</span></div>
+            <div class="total-row"><span>Total a pagar</span><strong id="giroTotal">R$ 0,00</strong></div>
+            <div class="interest-text" id="giroJuros">Juros: R$ 0,00 (7,5% sobre R$ 0,00)</div>
+        </div>
+        <div class="calendar-box">
+            <div class="calendar-title">Cronograma semanal</div>
+            <div class="date-line"><span class="date-label">Fechamento (segunda):</span><span class="date-value" id="giroSegunda">--/--/----</span></div>
+            <div class="date-line"><span class="date-label">Pagamento (quarta):</span><span class="date-value" id="giroQuarta">--/--/----</span></div>
+            <div class="date-line"><span class="date-label">Prazo:</span><span class="date-value" id="giroPrazo">2 dias corridos</span></div>
+        </div>
+        <button class="btn-simulate" id="simularGiroBtn">Simular</button>
+        <div class="footer-note">Giro Semanal: contratacao na segunda-feira, pagamento na quarta-feira seguinte. Taxa fixa de 7,5%. Valores de R$ 0 a R$ 1.200.</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Sistema de abas
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+        
+        function switchTab(tabId) {
+            contents.forEach(content => content.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.add('active-tab');
+            tabs.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+        }
+        
+        tabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                switchTab(tabId);
+                if(tabId === 'tab1') calcularFlex();
+                if(tabId === 'tab2') { calcularCred(); atualizarCalendarCred(); }
+                if(tabId === 'tab3') { calcularGiro(); atualizarCalendarGiro(); }
+            });
+        });
+        
+        // Formatação monetaria
+        const moneyFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+        
+        function formatDateBR(date) {
+            if (!date || isNaN(date.getTime())) return '--/--/----';
+            const day = String(date.getDate()).padStart(2,'0');
+            const month = String(date.getMonth()+1).padStart(2,'0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+        
+        function updateRangeHint(value, max, elementId) {
+            const percent = max > 0 ? (value / max) * 100 : 0;
+            const hintElement = document.getElementById(elementId);
+            if (hintElement) {
+                hintElement.innerHTML = `${Math.round(percent)}% do limite de ${moneyFormat.format(max)}`;
+            }
+        }
+        
+        // ========= 1. Credito Flexivel (0 a 5000, taxa 11.95% ao mes, parcelado) =========
+        const flexAmount = document.getElementById('flexAmount');
+        const flexParcelasSelect = document.getElementById('flexParcelas');
+        const flexParcelaSpan = document.getElementById('flexParcela');
+        const flexTotalSpan = document.getElementById('flexTotal');
+        const flexJurosSpan = document.getElementById('flexJuros');
+        const simularFlexBtn = document.getElementById('simularFlexBtn');
+        const FLEX_MAX = 5000;
+        const TAXA_MENSAL = 0.1195;
+        
+        function calcularParcelaPrice(valor, taxa, n) {
+            if (valor === 0 || n === 0) return 0;
+            const taxaDecimal = taxa;
+            const parcela = valor * (taxaDecimal * Math.pow(1 + taxaDecimal, n)) / (Math.pow(1 + taxaDecimal, n) - 1);
+            return parcela;
+        }
+        
+        function calcularFlex() {
+            let val = parseFloat(flexAmount.value);
+            if(isNaN(val)) val = 0;
+            if(val > FLEX_MAX) val = FLEX_MAX;
+            if(val < 0) val = 0;
+            flexAmount.value = val;
+            updateRangeHint(val, FLEX_MAX, 'flexRangeHint');
+            
+            const parcelas = parseInt(flexParcelasSelect.value);
+            
+            if (val === 0 || parcelas === 0) {
+                flexParcelaSpan.innerText = moneyFormat.format(0);
+                flexTotalSpan.innerText = moneyFormat.format(0);
+                flexJurosSpan.innerHTML = `Juros totais: R$ 0,00`;
+                return;
+            }
+            
+            const parcela = calcularParcelaPrice(val, TAXA_MENSAL, parcelas);
+            const totalPagar = parcela * parcelas;
+            const jurosTotais = totalPagar - val;
+            
+            flexParcelaSpan.innerText = moneyFormat.format(parcela);
+            flexTotalSpan.innerText = moneyFormat.format(totalPagar);
+            flexJurosSpan.innerHTML = `Juros totais: ${moneyFormat.format(jurosTotais)} (${(TAXA_MENSAL * 100).toFixed(2)}% a.m. em ${parcelas}x)`;
+        }
+        
+        flexAmount.addEventListener('input', function(e) {
+            let val = parseFloat(e.target.value);
+            if(isNaN(val)) val = 0;
+            if(val > FLEX_MAX) this.value = FLEX_MAX;
+            if(val < 0) this.value = 0;
+            calcularFlex();
+        });
+        flexAmount.addEventListener('blur', function() {
+            let val = parseFloat(this.value);
+            if(isNaN(val)) this.value = 0;
+            if(val > FLEX_MAX) this.value = FLEX_MAX;
+            if(val < 0) this.value = 0;
+            calcularFlex();
+        });
+        flexParcelasSelect.addEventListener('change', calcularFlex);
+        simularFlexBtn.addEventListener('click', calcularFlex);
+        
+        // ========= 2. Credifacil (0 a 2000, taxa 12% quinzenal) =========
+        const credAmount = document.getElementById('credAmount');
+        const credParcela = document.getElementById('credParcela');
+        const credTotal = document.getElementById('credTotal');
+        const credJuros = document.getElementById('credJuros');
+        const simularCredBtn = document.getElementById('simularCredBtn');
+        const credDataContrato = document.getElementById('credDataContrato');
+        const credDataVenc = document.getElementById('credDataVenc');
+        const CRED_MAX = 2000;
+        const TAXA_QUINZENAL = 0.12;
+        
+        function calcularCred() {
+            let val = parseFloat(credAmount.value);
+            if(isNaN(val)) val = 0;
+            if(val > CRED_MAX) val = CRED_MAX;
+            if(val < 0) val = 0;
+            credAmount.value = val;
+            updateRangeHint(val, CRED_MAX, 'credRangeHint');
+            
+            const juros = val * TAXA_QUINZENAL;
+            const montante = val + juros;
+            credParcela.innerText = moneyFormat.format(montante);
+            credTotal.innerText = moneyFormat.format(montante);
+            if(val === 0) {
+                credJuros.innerHTML = `Juros: R$ 0,00 (12% sobre R$ 0,00)`;
+            } else {
+                credJuros.innerHTML = `Juros: ${moneyFormat.format(juros)} (12% sobre ${moneyFormat.format(val)})`;
+            }
+        }
+        
+        function atualizarCalendarCred() {
+            const hoje = new Date();
+            const vencimento = new Date(hoje);
+            vencimento.setDate(hoje.getDate() + 15);
+            credDataContrato.innerText = formatDateBR(hoje);
+            credDataVenc.innerText = formatDateBR(vencimento);
+        }
+        
+        function fullCredSimulation() {
+            calcularCred();
+            atualizarCalendarCred();
+        }
+        
+        credAmount.addEventListener('input', function(e) {
+            let val = parseFloat(e.target.value);
+            if(isNaN(val)) val = 0;
+            if(val > CRED_MAX) this.value = CRED_MAX;
+            if(val < 0) this.value = 0;
+            calcularCred();
+        });
+        credAmount.addEventListener('blur', function() {
+            let val = parseFloat(this.value);
+            if(isNaN(val)) this.value = 0;
+            if(val > CRED_MAX) this.value = CRED_MAX;
+            if(val < 0) this.value = 0;
+            calcularCred();
+        });
+        simularCredBtn.addEventListener('click', fullCredSimulation);
+        
+        // ========= 3. Giro Semanal (0 a 1200, taxa 7,5%) =========
+        const giroAmount = document.getElementById('giroAmount');
+        const giroParcela = document.getElementById('giroParcela');
+        const giroTotal = document.getElementById('giroTotal');
+        const giroJuros = document.getElementById('giroJuros');
+        const simularGiroBtn = document.getElementById('simularGiroBtn');
+        const giroSegundaSpan = document.getElementById('giroSegunda');
+        const giroQuartaSpan = document.getElementById('giroQuarta');
+        const giroPrazoSpan = document.getElementById('giroPrazo');
+        const GIRO_MAX = 1200;
+        const TAXA_SEMANAL = 0.075;
+        
+        function getNextMonday(referenceDate = new Date()) {
+            const date = new Date(referenceDate);
+            const day = date.getDay();
+            if (day === 1) return date;
+            const diff = (1 + 7 - day) % 7;
+            date.setDate(date.getDate() + diff);
+            return date;
+        }
+        
+        function getWednesdayAfterMonday(mondayDate) {
+            const wed = new Date(mondayDate);
+            wed.setDate(mondayDate.getDate() + 2);
+            return wed;
+        }
+        
+        function atualizarCalendarGiro() {
+            const hoje = new Date();
+            const proxSegunda = getNextMonday(hoje);
+            const quartaPag = getWednesdayAfterMonday(proxSegunda);
+            giroSegundaSpan.innerText = formatDateBR(proxSegunda);
+            giroQuartaSpan.innerText = formatDateBR(quartaPag);
+            giroPrazoSpan.innerText = "2 dias corridos";
+        }
+        
+        function calcularGiro() {
+            let val = parseFloat(giroAmount.value);
+            if(isNaN(val)) val = 0;
+            if(val > GIRO_MAX) val = GIRO_MAX;
+            if(val < 0) val = 0;
+            giroAmount.value = val;
+            updateRangeHint(val, GIRO_MAX, 'giroRangeHint');
+            
+            const juros = val * TAXA_SEMANAL;
+            const montante = val + juros;
+            giroParcela.innerText = moneyFormat.format(montante);
+            giroTotal.innerText = moneyFormat.format(montante);
+            if(val === 0) {
+                giroJuros.innerHTML = `Juros: R$ 0,00 (7,5% sobre R$ 0,00)`;
+            } else {
+                giroJuros.innerHTML = `Juros: ${moneyFormat.format(juros)} (7,5% sobre ${moneyFormat.format(val)})`;
+            }
+        }
+        
+        function fullGiroSimulation() {
+            calcularGiro();
+            atualizarCalendarGiro();
+        }
+        
+        giroAmount.addEventListener('input', function(e) {
+            let val = parseFloat(e.target.value);
+            if(isNaN(val)) val = 0;
+            if(val > GIRO_MAX) this.value = GIRO_MAX;
+            if(val < 0) this.value = 0;
+            calcularGiro();
+        });
+        giroAmount.addEventListener('blur', function() {
+            let val = parseFloat(this.value);
+            if(isNaN(val)) this.value = 0;
+            if(val > GIRO_MAX) this.value = GIRO_MAX;
+            if(val < 0) this.value = 0;
+            calcularGiro();
+        });
+        simularGiroBtn.addEventListener('click', fullGiroSimulation);
+        
+        // Inicializacao
+        function init() {
+            calcularFlex();
+            calcularCred();
+            atualizarCalendarCred();
+            calcularGiro();
+            atualizarCalendarGiro();
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
